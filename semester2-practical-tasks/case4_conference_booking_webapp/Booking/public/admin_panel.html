@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Заявки на бронирование</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>Заявки</h1>
+  <div id="list">Загрузка...</div>
+
+  <script>
+    const fallbackData = [
+      { name: 'Иван', room: 'Зал 1', date: '2025-07-24', duration: 2 },
+      { name: 'Анна', room: 'Зал 2', date: '2025-07-25', duration: 1 }
+    ];
+
+    function render(data) {
+      const container = document.getElementById('list');
+      container.innerHTML = '';
+
+      if (!data || data.length === 0) {
+        container.innerHTML = '<p>Нет заявок</p>';
+        return;
+      }
+
+      const ul = document.createElement('ul');
+      data.forEach(b => {
+        const li = document.createElement('li');
+        li.innerText = `${b.name} забронировал ${b.room} с ${b.date} на ${b.duration} час(ов)`;
+        ul.appendChild(li);
+      });
+
+      container.appendChild(ul);
+    }
+
+    fetch('/api/bookings')
+      .then(res => {
+        if (!res.ok) throw new Error('Ошибка ответа сервера');
+        return res.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          render(fallbackData);
+        } else {
+          render(data);
+        }
+      })
+      .catch(err => {
+        console.warn('Ошибка при получении данных, показываем замоканные:', err);
+        render(fallbackData);
+      });
+  </script>
+</body>
+</html>

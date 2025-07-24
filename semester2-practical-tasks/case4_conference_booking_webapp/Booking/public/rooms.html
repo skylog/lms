@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список залов</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>Список залов</h1>
+  <div id="list">Загрузка...</div>
+
+  <script>
+    const mockRooms = [
+      { name: "Сириус", capacity: 20 },
+      { name: "Орбита", capacity: 15 }
+    ];
+
+    function renderRooms(data) {
+      const container = document.getElementById('list');
+      container.innerHTML = '';
+
+      if (!data || data.length === 0) {
+        container.innerHTML = '<p>Нет залов</p>';
+        return;
+      }
+
+      const ul = document.createElement('ul');
+      data.forEach(r => {
+        const li = document.createElement('li');
+        li.innerText = `${r.name} (вместимость: ${r.capacity})`;
+        ul.appendChild(li);
+      });
+
+      container.appendChild(ul);
+    }
+
+    fetch('/api/rooms')
+      .then(res => res.ok ? res.json() : Promise.reject('Ошибка сервера'))
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) {
+          renderRooms(mockRooms);
+        } else {
+          renderRooms(data);
+        }
+      })
+      .catch(err => {
+        console.warn('Ошибка загрузки с сервера, используется мок:', err);
+        renderRooms(mockRooms);
+      });
+  </script>
+</body>
+</html>

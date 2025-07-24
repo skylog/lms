@@ -1,0 +1,11 @@
+CREATE TABLE Bookings (
+  Id INT IDENTITY(1,1) PRIMARY KEY,
+  JsonData NVARCHAR(MAX),
+  CreatedAt DATETIME
+)
+
+CREATE TABLE Rooms (
+  Id INT PRIMARY KEY IDENTITY,
+  Name NVARCHAR(100),
+  Capacity INT
+);

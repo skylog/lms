@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Заявка на бронирование</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Форма заявки</h1>
+  <form id="bookingForm">
+    <label>ФИО:<br><input type="text" name="fullname" required></label><br>
+    <label>Электронная почта:<br><input type="email" name="email" required></label><br>
+    <label>Зал:<br>
+      <select name="room">
+        <option value="Сириус">Сириус</option>
+        <option value="Орбита">Орбита</option>
+      </select>
+    </label><br>
+    <label>Дата начала:<br><input type="datetime-local" name="start" required></label><br>
+    <label>Дата окончания:<br><input type="datetime-local" name="end" required></label><br>
+    <button type="submit">Отправить</button>
+  </form>
+
+  <div id="status" style="margin-top: 10px;"></div>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const payload = {
+        fullname: formData.get('fullname'),
+        email: formData.get('email'),
+        room: formData.get('room'),
+        start: formData.get('start'),
+        end: formData.get('end')
+      };
+
+      try {
+        const res = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('Ошибка отправки');
+
+        status.innerHTML = '<span style="color: green;">Заявка успешно отправлена</span>';
+        form.reset();
+      } catch (err) {
+        status.innerHTML = '<span style="color: red;">Ошибка при отправке: ' + err.message + '</span>';
+      }
+    });
+  </script>
+</body>
+</html>
